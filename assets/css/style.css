@@ -67,8 +67,7 @@
 	--powder-invert: linear-gradient(#eee, #8fb0f0);
 
 	/* Spacing: change these three to tune the whole site */
-	--section-space: 120px;
-	--section-space-mobile: 80px;
+	--section-space: 50px;
 	--title-gap: 56px;
 }
 
@@ -489,12 +488,6 @@ header {
 	padding: var(--section-space) 0;
 }
 
-	@media screen and (max-width: 550px) {
-		.section {
-			padding: var(--section-space-mobile) 0;
-		}
-	}
-
 .section--alt {
 	background: var(--border);
 }
@@ -650,6 +643,13 @@ header {
 			color: var(--blue);
 			text-decoration: underline;
 			text-underline-offset: 3px;
+		}
+
+		.faq-answer strong {
+			font-weight: 800 !important;
+			color: #000;
+			-webkit-text-stroke: 0.3px #000; /* Adjust between 0.3px and 0.7px for desired thickness */
+			letter-spacing: 0.04em;
 		}
 
 	/* plus/minus style: add faq--plus next to faq */
