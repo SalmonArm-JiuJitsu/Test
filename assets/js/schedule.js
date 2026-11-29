@@ -12,8 +12,8 @@ const PAGES = {
 // Program ids double as the filter values used by the dropdown (data-filter).
 
 const PROGRAMS = {
-	'no-gi-7-13': {
-		title: 'No-Gi (Ages 7-13)',
+	'no-gi-6-13': {
+		title: 'No-Gi (Ages 6-13)',
 		color: '#00d5ff',
 		textColor: '#131313',
 		bookingPage: PAGES.youthRequest,
@@ -46,7 +46,7 @@ const OPEN_MAT_FILTERS = ['no-gi-14+', 'mma-14+'];
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 const WEEKDAY_CLASSES = [
-	{ time: '5:00 PM - 6:00 PM', program: 'no-gi-7-13' },
+	{ time: '5:00 PM - 6:00 PM', program: 'no-gi-6-13' },
 	{ time: '6:00 PM - 7:15 PM', program: 'no-gi-14+' },
 	{ time: '7:15 PM - 8:15 PM', program: 'mma-14+' }
 ];
@@ -260,6 +260,7 @@ const TRIAL_URL = 'https://salmonarmjiujitsu.ca/trial.html';
 const SHEET_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzGxX4lWJe1r8sgzVuwML_K7wnbdtApFHobdWF8wcYGe6FNS3jwsKgOhdqJuGLk8VVGLQ/exec';
 
 const ADULT_AGE = 19;
+const MIN_AGE = 6;
 
 let bookingModal = null;
 
@@ -267,6 +268,19 @@ const GENDER_OPTIONS = `
 	<option value="" disabled selected>Select gender</option>
 	<option>Male</option>
 	<option>Female</option>`;
+
+// Saves a short recap so trial.html can show it after the redirect
+function saveBookingRecap(form) {
+	try {
+		sessionStorage.setItem('lastBooking', JSON.stringify({
+			program: form.querySelector('.js-program').value,
+			date: form.querySelector('.js-date').value,
+			time: form.querySelector('.js-time').value,
+			name: form.querySelector('[name="participant_first_name"]').value,
+			forChild: form.dataset.for === 'child'
+		}));
+	} catch (e) {}
+}
 
 // Sends a copy of the booking to the Google Sheet and waits (max 4 seconds)
 // so the page doesn't navigate away before the request goes through
@@ -313,7 +327,9 @@ const CLASS_HIDDEN = `
 	<input type="hidden" name="class_date" class="js-date">
 	<input type="hidden" name="class_time" class="js-time">
 	<input type="hidden" name="_subject" value="New free trial booking">
-	<input type="hidden" name="_next" value="${TRIAL_URL}">`;
+	<input type="hidden" name="_next" value="${TRIAL_URL}">
+	<input type="hidden" name="email" class="js-email">
+	<input type="hidden" name="_autoresponse" class="js-autoresponse">`;
 
 function buildBookingModal() {
 	const overlay = createEl('div', 'booking-overlay');
@@ -375,7 +391,7 @@ function buildBookingModal() {
 							${field('childFirst', 'participant_first_name', 'First name')}
 							${field('childLast', 'participant_last_name', 'Last name')}
 						</div>
-						${field('childDob', 'participant_dob', 'Date of birth', 'date', 'class="js-dob" data-rule="minor"')}
+						${field('childDob', 'participant_dob', `Date of birth (ages ${MIN_AGE} and up)`, 'date', 'class="js-dob" data-rule="minor"')}
 						${genderField('childGender')}
 					</div>
 
@@ -427,6 +443,12 @@ function buildBookingModal() {
 			const btn = form.querySelector('.booking-submit');
 			btn.disabled = true;
 			btn.textContent = 'Booking...';
+
+			form.querySelector('.js-email').value = form.querySelector('input[type="email"]').value;
+			form.querySelector('.js-autoresponse').value =
+				`Thanks for booking a free trial at Salmon Arm Jiu-Jitsu! You're booked for ${form.querySelector('.js-program').value} on ${form.querySelector('.js-date').value}, ${form.querySelector('.js-time').value}. Questions? Call (250) 463-3131.`;
+
+			saveBookingRecap(form);
 			await sendToSheet(form);
 			form.submit();
 		});
@@ -449,6 +471,10 @@ function validateDob(input) {
 	if (!input.value) return;
 
 	const age = ageFromDob(input.value);
+	if (age < MIN_AGE) {
+		input.setCustomValidity(`Our classes are for ages ${MIN_AGE} and up. Visit our Programs page for more info, or contact us with any questions.`);
+		return;
+	}
 	if (input.dataset.rule === 'adult' && age < ADULT_AGE) {
 		input.setCustomValidity(`Participants under ${ADULT_AGE} need a parent or guardian to book. Please choose "My child".`);
 	}
@@ -484,7 +510,7 @@ function openBookingModal(entry, startTime) {
 	const program = PROGRAMS[entry.program];
 	const dateText = formatLongDate(startTime);
 
-	// "No-Gi (Ages 7-13)" -> "No-Gi" + "Ages 7-13"
+	// "No-Gi (Ages 6-13)" -> "No-Gi" + "Ages 6-13"
 	const parts = program.title.match(/^(.*?)\s*\((.*)\)$/);
 	const programName = parts ? parts[1] : program.title;
 	const programAges = parts ? parts[2] : '';
