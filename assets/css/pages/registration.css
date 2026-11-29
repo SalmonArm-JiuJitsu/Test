@@ -411,7 +411,7 @@
 	.registration-complete-icon {
 		padding: 0;
 		margin-bottom: 25px;
-		color: #42c76e;
+		color: var(--cyan);
 		font-size: 70px;
 	}
 

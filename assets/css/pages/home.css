@@ -107,6 +107,7 @@
 
 	/* Sign Up Now: yellow call-to-action */
 	.home-content button {
+		min-width: 320px;
 		padding: 18px 44px 16px;
 		background: #fdc50a;
 		border-radius: 14px;
@@ -119,7 +120,7 @@
 		.home-content button:active {
 			background: #f0b800;
 			box-shadow: 0 8px 20px rgba(253, 197, 10, 0.35);
-			color: var(--ink);
+			color: var(--blue);
 		}
 
 	.home-note {
@@ -127,6 +128,23 @@
 		color: var(--text-soft);
 		font-size: 12pt;
 		line-height: 1.6;
+	}
+
+
+	/* desktop only: photo shrinks to fit the window so the button is visible on arrival */
+	@media screen and (min-width: 900px) {
+		.home-photo-wrap {
+			height: clamp(240px, calc(100vh - 440px), 520px);
+			height: clamp(240px, calc(100svh - 440px), 520px);
+		}
+
+		.home-content h1 {
+			font-size: clamp(36pt, 6vw, 64pt);
+		}
+
+		.home-divider {
+			margin: 24px auto;
+		}
 	}
 
 
@@ -181,7 +199,7 @@
 .steps {
 	display: flex;
 	flex-direction: column;
-	gap: 26px;
+	gap: 15px;
 	max-width: 520px;
 	margin: 0 auto 44px;
 	counter-reset: step;
@@ -219,10 +237,6 @@
 	max-width: 520px;
 	margin: 0 auto;
 }
-
-	.get-started-actions a {
-		display: block;
-	}
 
 	/* Book a FREE Trial: full-width, uses the default blue button */
 	.get-started-actions button {
@@ -443,4 +457,202 @@
 		font-size: 11.5pt;
 		letter-spacing: 0.5px;
 		line-height: 1.7;
+	}
+
+
+/* ==========================================================
+   6. Free trial popup (index.html + assets/js/home.js)
+   ========================================================== */
+
+/* margin: auto is needed because the global reset removes the dialog's centering */
+.trial-dialog {
+	width: calc(100% - 32px);
+	max-width: 480px;
+	max-height: 92vh;
+	margin: auto;
+	padding: 0;
+	background: #fff;
+	color: var(--ink);
+	border: none;
+	border-radius: 14px;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+	overflow-y: auto;
+}
+
+	.trial-dialog[open] {
+		animation: fadeIn 0.2s ease;
+	}
+
+	.trial-dialog::backdrop {
+		background: rgba(7, 17, 48, 0.6);
+	}
+
+	/* stops the page behind from scrolling while the popup is open */
+	body:has(.trial-dialog[open]) {
+		overflow: hidden;
+	}
+
+	/* close (X) button */
+	.trial-dialog > button {
+		position: absolute;
+		top: 16px;
+		right: 16px;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		background: #fff;
+		color: var(--ink);
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		font-size: 18pt;
+		line-height: 1;
+	}
+
+		.trial-dialog > button:hover,
+		.trial-dialog > button:active {
+			background: #fff;
+			box-shadow: none;
+			border-color: var(--blue);
+			color: var(--blue);
+		}
+
+/* padding lives here so clicks on the dark backdrop are the only ones that close it */
+.trial-dialog-body {
+	padding: 32px 28px 28px;
+}
+
+	@media screen and (max-width: 480px) {
+		.trial-dialog-body {
+			padding: 28px 20px 24px;
+		}
+	}
+
+	.trial-dialog-title {
+		margin: 4px 56px 8px 0;
+		font-family: "nimbus-sans-bold";
+		font-size: 20pt;
+		letter-spacing: 1px;
+		line-height: 1.2;
+		text-align: left;
+	}
+
+	.trial-dialog-intro {
+		margin-bottom: 24px;
+		color: var(--text-soft);
+		font-size: 12pt;
+		letter-spacing: 0.5px;
+		line-height: 1.5;
+	}
+
+	/* hidden spam trap: real people never see it */
+	.trial-dialog-honey {
+		display: none;
+	}
+
+	.trial-dialog-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 14px;
+	}
+
+		@media screen and (max-width: 480px) {
+			.trial-dialog-row {
+				grid-template-columns: 1fr;
+				gap: 0;
+			}
+		}
+
+	.trial-dialog-field {
+		margin-bottom: 18px;
+	}
+
+		.trial-dialog-field label {
+			display: block;
+			float: none;
+			margin-bottom: 8px;
+			font-family: "nimbus-sans-bold";
+			font-size: 11.5pt;
+			font-weight: normal;
+			letter-spacing: 0.5px;
+			text-transform: none;
+		}
+
+		.trial-dialog-field input,
+		.trial-dialog-field select {
+			width: 100%;
+			height: 54px;
+			padding: 0 16px;
+			background: #fff;
+			border: 1px solid var(--border);
+			border-radius: 6px;
+			color: var(--ink);
+			font-family: "nimbus-sans-regular";
+			font-size: 12pt;
+		}
+
+			.trial-dialog-field input:focus,
+			.trial-dialog-field select:focus {
+				border-color: var(--blue);
+			}
+
+			.trial-dialog-field input:user-invalid,
+			.trial-dialog-field select:user-invalid {
+				border-color: #d97706;
+			}
+
+	.trial-dialog-error {
+		margin-bottom: 18px;
+		padding: 12px 14px;
+		background: #fff4e0;
+		border: 1px solid #f5c542;
+		border-radius: 8px;
+		color: #7a4a00;
+		font-size: 11pt;
+		line-height: 1.4;
+	}
+
+	/* Request Free Trial + Done (default blue button, full width) */
+	.trial-dialog-body button {
+		width: 100%;
+		height: 54px;
+		padding: 0;
+		border-radius: 6px;
+		font-size: 13pt;
+	}
+
+/* thank-you state */
+.trial-dialog-done {
+	text-align: center;
+}
+
+	.trial-dialog-done-icon {
+		padding: 0;
+		margin-bottom: 12px;
+		color: #42c76e;
+		font-size: 56px;
+	}
+
+	.trial-dialog-done h2 {
+		margin-bottom: 10px;
+		font-family: "nimbus-sans-bold";
+		font-size: 20pt;
+		letter-spacing: 1px;
+		line-height: 1.2;
+	}
+
+	.trial-dialog-done p {
+		margin-bottom: 24px;
+		color: var(--text-soft);
+		font-size: 12pt;
+		letter-spacing: 0.5px;
+		line-height: 1.5;
+	}
+
+	.trial-dialog-done a {
+		display: inline-block;
+		margin-top: 18px;
+		color: var(--blue);
+		font-size: 11pt;
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
