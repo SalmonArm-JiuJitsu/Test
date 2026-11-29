@@ -316,13 +316,6 @@
 			}
 		}
 
-		.class-card-body > p {
-			color: var(--text-soft);
-			font-size: 12pt;
-			letter-spacing: 0.5px;
-			line-height: 1.7;
-		}
-
 	.class-card-header {
 		display: flex;
 		align-items: center;
