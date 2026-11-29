@@ -4,7 +4,7 @@
    The class picker styles are at the bottom.
    ========================================================== */
 
-.booking-overlay {
+   .booking-overlay {
 	position: fixed;
 	inset: 0;
 	z-index: 2000;
@@ -302,165 +302,247 @@
 			background: var(--ink);
 		}
 
-/* yellow alert */
-.booking-alert {
-	display: flex;
-	gap: 12px;
-	align-items: flex-start;
-	margin-bottom: 18px;
-	padding: 14px 16px;
-	background: #fff8e1;
-	border: 1px solid #f5c542;
-	border-left: 5px solid #f5a800;
-	border-radius: 8px;
-	color: #5c4400;
-	font-size: 11pt;
-	line-height: 1.4;
-}
-
-	.booking-alert i {
-		padding: 2px 0 0;
-		font-size: 14pt;
-		color: #d98f00;
-		transition: none;
-	}
-
 
 /* ==========================================================
    Class picker (home page)
    ========================================================== */
 
-.booking-picker-field {
-	margin-bottom: 22px;
-}
-
-	.booking-picker-field label {
-		display: block;
-		float: none;
-		margin-bottom: 8px;
-		font-family: "nimbus-sans-bold";
-		font-size: 11.5pt;
-		font-weight: normal;
-		letter-spacing: 0.5px;
-		text-transform: none;
-	}
-
-	.booking-picker-field select {
-		width: 100%;
-		height: 54px;
-		padding: 0 16px;
-		background: #fff;
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		color: var(--ink);
-		font-family: "nimbus-sans-regular";
-		font-size: 12pt;
-	}
-
-		.booking-picker-field select:focus {
-			border-color: var(--blue);
-		}
-
-.booking-picker-days h4 {
-	margin: 0 0 14px;
-	font-size: 12pt;
-	letter-spacing: 1.5px;
-	text-transform: uppercase;
-}
-
-.booking-picker-list {
+/* the three program buttons */
+.booking-program-buttons {
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
+	gap: 12px;
 }
 
-	/* one button per bookable day */
-	.booking-picker-list button {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
+	.booking-program-buttons button {
 		width: 100%;
-		padding: 14px 16px;
-		background: #fff;
-		color: var(--ink);
-		border: 1px solid var(--border);
-		border-radius: 8px;
-		font-size: 12pt;
-		letter-spacing: 0.5px;
-		text-align: left;
+		height: 60px;
+		padding: 0 16px;
+		background: var(--blue);
+		border-radius: 6px;
+		color: #fff;
+		font-size: 13pt;
 	}
 
-		.booking-picker-list button:hover,
-		.booking-picker-list button:active {
-			background: #f0f4ff;
+		.booking-program-buttons button:hover,
+		.booking-program-buttons button:active {
+			background: #fff;
+			box-shadow: none;
+			border: solid 2px var(--blue);
+			color: var(--blue);
+		}
+
+/* calendar: one week at a time */
+.booking-calendar-program {
+	margin: 0 0 6px;
+	font-size: 14pt;
+}
+
+.booking-calendar-time {
+	margin-bottom: 18px;
+	color: var(--text-soft);
+	font-size: 11pt;
+}
+
+.cal-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 14px;
+}
+
+	.cal-month {
+		font-family: "nimbus-sans-bold";
+		font-size: 13pt;
+	}
+
+	.cal-nav {
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		background: #fff;
+		color: var(--ink);
+		border: 1px solid var(--ink);
+		border-radius: 6px;
+		font-size: 14pt;
+	}
+
+		.cal-nav:hover,
+		.cal-nav:active {
+			background: #fff;
 			box-shadow: none;
 			border-color: var(--blue);
+			color: var(--blue);
+		}
+
+		.cal-nav:disabled,
+		.cal-nav:disabled:hover {
+			opacity: 0.35;
+			cursor: default;
+			border-color: var(--border);
 			color: var(--ink);
 		}
 
+.cal-week {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 6px;
+}
+
+	@media screen and (max-width: 400px) {
+		.cal-week {
+			gap: 4px;
+		}
+	}
+
+	/* one day tile: grey unless there is a class */
+	.cal-day {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 2px;
+		height: 76px;
+		padding: 0;
+		background: #f7f9fc;
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		color: #b4bcc9;
+		font-weight: normal;
+		letter-spacing: 0;
+		cursor: default;
+	}
+
 		@media screen and (max-width: 400px) {
-			.booking-picker-list button {
-				flex-direction: column;
-				align-items: flex-start;
-				gap: 4px;
+			.cal-day {
+				height: 64px;
 			}
 		}
 
-	.booking-day-date {
-		font-family: "nimbus-sans-bold";
+		.cal-day:hover,
+		.cal-day:active {
+			background: #f7f9fc;
+			box-shadow: none;
+			color: #b4bcc9;
+		}
+
+		.cal-day-name {
+			font-size: 12pt;       /* was 9.5pt */
+		}
+		
+			@media screen and (max-width: 400px) {
+				.cal-day-name {
+					font-size: 10pt;   /* was 8.5pt */
+				}
+			}
+
+		.cal-day-num {
+			font-family: "nimbus-sans-bold";
+			font-size: 15pt;
+		}
+
+	/* must stay after .cal-day:hover */
+	.cal-day--open {
+		background: var(--blue);
+		border-color: var(--blue);
+		color: #fff;
+		cursor: pointer;
 	}
 
-	.booking-day-time {
-		color: var(--blue);
-		font-size: 11pt;
-		white-space: nowrap;
+		.cal-day--open:hover,
+		.cal-day--open:active {
+			background: #fff;
+			border: solid 1px var(--blue);
+			box-shadow: none;
+			color: var(--blue);
+		}
+
+.cal-hint {
+	margin-top: 14px;
+	color: var(--text-soft);
+	font-size: 11pt;
+	text-align: center;
+}
+
+/* shown instead of a week once past the booking window */
+.booking-unavailable {
+	padding: 32px 20px;
+	background: #f7f9fc;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	color: var(--text-soft);
+	font-size: 12pt;
+	line-height: 1.5;
+	text-align: center;
+}
+
+	.booking-unavailable strong {
+		display: block;
+		margin-bottom: 6px;
+		color: var(--ink);
+		font-family: "nimbus-sans-bold";
+		font-size: 13pt;
+		font-weight: normal;
 	}
+
+/* time buttons (only shown if a program has two classes in one day) */
+.booking-times {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	margin-top: 16px;
+}
+
+	.booking-times button {
+		height: 48px;
+		padding: 0 12px;
+		background: #fff;
+		color: var(--ink);
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		font-size: 11pt;
+	}
+
+		.booking-times button:hover,
+		.booking-times button:active {
+			background: #fff;
+			box-shadow: none;
+			border-color: var(--blue);
+			color: var(--blue);
+		}
 
 .booking-picker-empty {
+	margin-top: 14px;
 	padding: 16px;
-	background: #fff8e1;
-	border: 1px solid #f5c542;
+	background: #f7f9fc;
+	border: 1px solid var(--border);
 	border-radius: 8px;
-	color: #5c4400;
+	color: var(--text-soft);
 	font-size: 11pt;
 	line-height: 1.4;
 }
 
-.booking-picker-help {
-	display: block;
-	margin-top: 22px;
-	color: var(--text-soft);
-	font-size: 11pt;
-	text-align: center;
-	text-decoration: underline;
-	text-underline-offset: 3px;
+/* Back button: pill with a left arrow */
+.booking-back {
+	display: flex;
+	justify-content: flex-start;
+	margin: 0 0 16px;
 }
 
-	.booking-picker-help:hover {
-		color: var(--blue);
-	}
-
-/* "Choose a different class" link above the summary */
-.booking-change {
-	margin-bottom: 14px;
-}
-
-	.booking-change button {
-		padding: 0;
-		background: none;
-		border-radius: 0;
-		color: var(--blue);
-		font-size: 11pt;
-		font-weight: 600;
+	.booking-back button {
+		padding: 11px 26px;
+		background: #fff;
+		color: var(--ink);
+		border: 1px solid var(--ink);
+		border-radius: 30px;
+		font-size: 11.5pt;
 		letter-spacing: 0.5px;
-		text-decoration: underline;
-		text-underline-offset: 3px;
 	}
 
-		.booking-change button:hover,
-		.booking-change button:active {
-			background: none;
+		.booking-back button:hover,
+		.booking-back button:active {
+			background: #fff;
 			box-shadow: none;
-			color: var(--ink);
+			border-color: var(--blue);
+			color: var(--blue);
 		}
