@@ -30,7 +30,7 @@
 						<li class = "close"><a><i class = "fa-solid fa-times"></i></a></li>
 						<li><a href = "schedule.html" class = "menu-link">Schedule</a></li>
 						<li><a href = "programs.html" class = "menu-link">Programs</a></li>
-						<li><a href = "trial.html" class = "menu-link">Free Trial</a></li>
+						<li><a href = "trial.html" class = "menu-link">Get Started</a></li>
 						<li><a href = "about.html" class = "menu-link">About</a></li>
 						<a class = "contact-button" href = "#footer">Contact</a>
 					</ul>
@@ -41,10 +41,10 @@
 			</header>
 
 
-                <!-- Home -->
+			<!-- Home -->
 				<section class = "home">
 					<div class = "home-photo-wrap">
-						<img class = "home-photo" src = "images/index/home.jpg" alt = "Two girls laughing while practicing a standing grappling drill on the mats" width = "1080" height = "1910" fetchpriority = "high" />
+						<img class = "home-photo" src = "images/index/home.jpg" width = "1080" height = "1910" fetchpriority = "high" />
 					</div>
 	
 					<div class = "container">
@@ -53,7 +53,7 @@
 							<h1>Winter <span>Season</span></h1>
 							<p class = "home-dates">Feb 1 - Jun 30 <span>&bull; 5 months</span></p>
 							<div class = "home-divider"></div>
-							<a href = "trial.html"><button>Sign Up Now &rarr;</button></a>
+							<button type = "button" data-trial-open>Sign Up Now &rarr;</button>
 							<p class = "home-note">Starts with a free trial</p>
 						</div>
 	
@@ -80,7 +80,7 @@
 								</ol>
 	
 								<div class = "get-started-actions">
-									<a href = "trial.html"><button>Book a FREE Trial</button></a>
+									<button type = "button" data-trial-open>Book a FREE Trial</button>
 									<p class = "get-started-note">Already tried a class? <a href = "#footer">Reach out</a> for your registration link</p>
 								</div>
 							</div>
@@ -95,11 +95,11 @@
 								<div class = "class-grid">
 	
 									<article class = "class-card">
-										<img class = "class-card-photo" src = "images/index/youth.jpg" alt = "Two smiling young students with their arms around each other" loading = "lazy" />
+										<img class = "class-card-photo" src = "images/index/youth.jpg" loading = "lazy" />
 										<div class = "class-card-body">
 											<div class = "class-card-header">
 												<h3>Youth</h3>
-												<span class = "class-card-age">Ages 7-13</span>
+												<span class = "class-card-age">Ages 6-13</span>
 											</div>
 											<p>Get fit, make friends, have fun, and learn real skills.</p>
 											<ul class = "class-card-times">
@@ -110,7 +110,7 @@
 									</article>
 	
 									<article class = "class-card">
-										<img class = "class-card-photo" src = "images/index/adults.jpg" alt = "Adult students smiling together after class" loading = "lazy" />
+										<img class = "class-card-photo" src = "images/index/adults.jpg" loading = "lazy" />
 										<div class = "class-card-body">
 											<div class = "class-card-header">
 												<h3>Adults</h3>
@@ -189,21 +189,27 @@
 										<details class = "faq-item">
 											<summary class = "faq-question">Do I have to wait until February to start?</summary>
 											<div class = "faq-answer">
-												<p>No. Winter season runs Feb 1 - Jun 30, but you can start right away with a free trial class. When you register for Winter season, your training in December and January is free.</p>
+												<p>Not at all! Winter season runs Feb 1 - Jun 30, but you can start right away with a free trial class. 
+													When you register for Winter season, your training in December and January is free.</p>
 											</div>
 										</details>
 	
 										<details class = "faq-item">
 											<summary class = "faq-question">How do I register?</summary>
 											<div class = "faq-answer">
-												<p>Start by booking a <a href = "trial.html">free trial class</a>. Once you've tried a class, <a href = "#footer">reach out</a> and we'll send you your registration link.</p>
+												<p>Start by booking a <a href = "schedule.html" data-trial-open>free trial class</a>. Once you've tried a class, 
+													<a href = "#footer">reach out</a> and we'll send you your registration link.</p>
 											</div>
 										</details>
-	
-										<details class = "faq-item">
-											<summary class = "faq-question">How many days can I train?</summary>
+
+										<details class ="faq-item">
+											<summary class = "faq-question">How often can I train?</summary>
 											<div class = "faq-answer">
-												<p>Jiu-Jitsu runs Monday to Friday and open mat is on Saturday and Sunday, so you can train up to 7 days a week. Pick the days that fit your schedule.</p>
+												<p>All programs run Monday through Friday, with weekend open mats available Saturday and 
+													Sunday at 10:30 am for students ages 10 and up. There is no minimum attendance requirement, 
+													and you can train as often as your schedule allows!</p>
+
+													<p>Check out our <a href = "schedule.html">schedule</a> for class times.</p>
 											</div>
 										</details>
 	
@@ -213,6 +219,74 @@
 						</section>
 	
 				</main>
+
+
+			<!-- Free Trial Popup -->
+				<dialog class = "trial-dialog" id = "trialDialog" aria-labelledby = "trialDialogTitle">
+					<button type = "button" aria-label = "Close" data-trial-close>&times;</button>
+	
+					<div class = "trial-dialog-body">
+	
+						<!-- Form -->
+							<form id = "trialForm">
+								<h2 class = "trial-dialog-title" id = "trialDialogTitle">Book a Free Trial</h2>
+								<p class = "trial-dialog-intro">Tell us a little about you and we'll get in touch to set up your first class.</p>
+	
+								<input type = "hidden" name = "_subject" value = "New free trial request (homepage)">
+								<input type = "hidden" name = "_template" value = "table">
+								<div class = "trial-dialog-honey" aria-hidden = "true">
+									<input type = "text" name = "_honey" tabindex = "-1" autocomplete = "off">
+								</div>
+	
+								<div class = "trial-dialog-row">
+									<div class = "trial-dialog-field">
+										<label for = "trialFirst">First name</label>
+										<input type = "text" id = "trialFirst" name = "first_name" autocomplete = "given-name" required>
+									</div>
+	
+									<div class = "trial-dialog-field">
+										<label for = "trialLast">Last name</label>
+										<input type = "text" id = "trialLast" name = "last_name" autocomplete = "family-name" required>
+									</div>
+								</div>
+	
+								<div class = "trial-dialog-field">
+									<label for = "trialEmail">Email</label>
+									<input type = "email" id = "trialEmail" name = "email" autocomplete = "email" required>
+								</div>
+	
+								<div class = "trial-dialog-field">
+									<label for = "trialPhone">Phone number</label>
+									<input type = "tel" id = "trialPhone" name = "phone" inputmode = "numeric" maxlength = "10" pattern = "[0-9]{10}" title = "10 digits, numbers only" autocomplete = "tel" required>
+								</div>
+	
+								<div class = "trial-dialog-field">
+									<label for = "trialProgram">Which program are you interested in?</label>
+									<select id = "trialProgram" name = "program" required>
+										<option value = "" disabled selected>Select a program</option>
+										<option>Youth No-Gi (Ages 6-13)</option>
+										<option>No-Gi (Ages 14+)</option>
+										<option>MMA (Ages 14+)</option>
+										<option>Not sure yet</option>
+									</select>
+								</div>
+	
+								<p class = "trial-dialog-error" hidden>Something went wrong sending that. Please try again, or call us at (250) 463-3131.</p>
+	
+								<button type = "submit">Request Free Trial</button>
+							</form>
+	
+						<!-- Thank you -->
+							<div class = "trial-dialog-done" hidden>
+								<i class = "trial-dialog-done-icon fa-solid fa-circle-check"></i>
+								<h2>Thanks, <span class = "trial-dialog-name"></span>!</h2>
+								<p>We got your request and will be in touch soon to set up your free trial class.</p>
+								<button type = "button" data-trial-close>Done</button>
+								<a href = "schedule.html">Want to pick a time now? See the schedule</a>
+							</div>
+	
+					</div>
+				</dialog>
 		
 
 		<!-- Footer -->    
@@ -297,6 +371,7 @@
 
         <!-- Scripts -->
             <script src = "assets/js/script.js"></script>
+			<script src = "assets/js/home.js"></script>
             
     </body>
 </html>
