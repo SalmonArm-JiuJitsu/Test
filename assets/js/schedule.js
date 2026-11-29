@@ -328,8 +328,7 @@ const CLASS_HIDDEN = `
 	<input type="hidden" name="class_time" class="js-time">
 	<input type="hidden" name="_subject" value="New free trial booking">
 	<input type="hidden" name="_next" value="${TRIAL_URL}">
-	<input type="hidden" name="email" class="js-email">
-	<input type="hidden" name="_autoresponse" class="js-autoresponse">`;
+	<input type="hidden" name="email" class="js-email">`;
 
 function buildBookingModal() {
 	const overlay = createEl('div', 'booking-overlay');
@@ -445,8 +444,6 @@ function buildBookingModal() {
 			btn.textContent = 'Booking...';
 
 			form.querySelector('.js-email').value = form.querySelector('input[type="email"]').value;
-			form.querySelector('.js-autoresponse').value =
-				`Thanks for booking a free trial at Salmon Arm Jiu-Jitsu! You're booked for ${form.querySelector('.js-program').value} on ${form.querySelector('.js-date').value}, ${form.querySelector('.js-time').value}. Questions? Call (250) 463-3131.`;
 
 			saveBookingRecap(form);
 			await sendToSheet(form);
