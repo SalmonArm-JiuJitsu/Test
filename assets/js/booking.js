@@ -5,7 +5,7 @@
 //   1. Config + programs
 //   2. Schedule data
 //   3. Helpers
-//   4. Class picker (home page: choose a program, then a day)
+//   4. Class picker (home page: choose a program, then a day on a calendar)
 //   5. Booking popup (the form)
 //
 // Load order on a page: script.js, booking.js, then the page's own file
@@ -22,13 +22,13 @@ const BOOKING_WINDOW_DAYS = 14;
 
 const PROGRAMS = {
 	'no-gi-6-13': {
-		title: 'No-Gi (Ages 6-13)',
+		title: 'Jiu-Jitsu (Ages 6-13)',
 		color: '#00d5ff',
 		textColor: '#131313',
 		allowSelf: false
 	},
 	'no-gi-14+': {
-		title: 'No-Gi (Ages 14+)',
+		title: 'Jiu-Jitsu (Ages 14+)',
 		color: '#4a0391',
 		textColor: '#eee'
 	},
@@ -43,9 +43,8 @@ const PROGRAMS = {
 	}
 };
 
-const PROGRAM_OPTIONS = Object.entries(PROGRAMS)
-	.map(([id, program]) => `<option value="${id}">${program.title}</option>`)
-	.join('');
+// Programs shown on the home page popup (no Open Mat)
+const PICKER_PROGRAMS = ['no-gi-6-13', 'no-gi-14+', 'mma-14+'];
 
 
 // ---------- 2. Schedule data ----------
@@ -106,19 +105,18 @@ function getStartDateTime(date, timeRange) {
 }
 
 // Every class of one program that can be booked right now:
-// still in the future, and inside the booking window
+// still in the future, and within the next BOOKING_WINDOW_DAYS days (today is day 1)
 function upcomingSessions(programId, now = new Date()) {
-	const cutoff = addDays(now, BOOKING_WINDOW_DAYS);
 	const sessions = [];
 
-	for (let i = 0; i <= BOOKING_WINDOW_DAYS; i++) {
+	for (let i = 0; i < BOOKING_WINDOW_DAYS; i++) {
 		const date = addDays(now, i);
 
 		weeklySchedule
 			.filter(c => c.day === formatDayName(date) && c.program === programId)
 			.forEach(entry => {
 				const start = getStartDateTime(date, entry.time);
-				if (start > now && start <= cutoff) sessions.push({ entry, start });
+				if (start > now) sessions.push({ entry, start });
 			});
 	}
 
@@ -128,54 +126,150 @@ function upcomingSessions(programId, now = new Date()) {
 
 // ---------- 4. Class picker (home page) ----------
 
-// Opens the popup on the "choose a class" step
+let pickerWeek = 0;              // 0 = the 7 days starting today, 1 = the next 7 days
+let pickerSessions = new Map();  // 'year-month-day' -> bookable sessions that day
+
+// How many weeks show days. The week after these says booking isn't available yet.
+const PICKER_WEEKS = Math.ceil(BOOKING_WINDOW_DAYS / 7);
+
+function dateKey(date) {
+	return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+// Opens the popup on the "pick a program" step
 function openClassPicker() {
 	if (!bookingModal) bookingModal = buildBookingModal();
 
-	bookingModal.querySelector('#pickProgram').selectedIndex = 0;
-	bookingModal.querySelector('.booking-picker-days').hidden = true;
 	setBookingStep('pick');
-
 	bookingModal.hidden = false;
 	document.body.style.overflow = 'hidden';
 }
 
-// Lists the bookable days for the chosen program
-function renderPickerDays(programId) {
-	const wrap = bookingModal.querySelector('.booking-picker-days');
-	const list = bookingModal.querySelector('.booking-picker-list');
-	list.innerHTML = '';
-
+// Program chosen: collect its bookable days and show the first week
+function showPickerCalendar(programId) {
 	const sessions = upcomingSessions(programId);
 
-	sessions.forEach(({ entry, start }) => {
-		const btn = createEl('button');
-		btn.type = 'button';
-
-		const dayText = start.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-		btn.append(
-			createEl('span', 'booking-day-date', dayText),
-			createEl('span', 'booking-day-time', entry.time)
-		);
-
-		btn.onclick = () => openBookingModal(entry, start, true);
-		list.appendChild(btn);
+	pickerSessions = new Map();
+	sessions.forEach(session => {
+		const key = dateKey(session.start);
+		if (!pickerSessions.has(key)) pickerSessions.set(key, []);
+		pickerSessions.get(key).push(session);
 	});
 
-	if (sessions.length === 0) {
-		list.appendChild(createEl('p', 'booking-picker-empty', 'No classes are open for booking right now. Send us a message and we will find you a spot.'));
-	}
+	// Class time(s) shown under the program name
+	const times = [...new Set(sessions.map(s => s.entry.time))];
+	const timeEl = bookingModal.querySelector('.booking-calendar-time');
+	timeEl.textContent = times.join(' / ');
+	timeEl.hidden = times.length === 0;
 
-	wrap.hidden = false;
+	pickerWeek = 0;
+	bookingModal.querySelector('.booking-calendar-program').textContent = PROGRAMS[programId].title;
+	renderPickerWeek();
+	setBookingStep('calendar');
 }
 
-// Switches the popup between "choose a class" and "fill in the form"
-function setBookingStep(step) {
-	const picking = step === 'pick';
+// Draws one week (7 days starting today + 7 * pickerWeek) with arrows to move between weeks
+function renderPickerWeek() {
+	const cal = bookingModal.querySelector('.booking-calendar');
+	const today = new Date();
+	today.setHours(0, 0, 0, 0);
 
-	bookingModal.querySelector('.booking-picker').hidden = !picking;
-	bookingModal.querySelector('.booking-form-step').hidden = picking;
-	bookingModal.querySelector('#bookingTitle').textContent = picking ? 'Pick a class' : 'Book a class';
+	const start = addDays(today, pickerWeek * 7);
+	const end = addDays(start, 6);
+	const shortDate = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+	cal.innerHTML = '';
+	bookingModal.querySelector('.booking-times').hidden = true;
+
+	// Week range with previous / next arrows
+	const head = createEl('div', 'cal-head');
+	const prev = createEl('button', 'cal-nav');
+	const next = createEl('button', 'cal-nav');
+	prev.type = next.type = 'button';
+	prev.innerHTML = '&larr;';
+	next.innerHTML = '&rarr;';
+	prev.setAttribute('aria-label', 'Previous week');
+	next.setAttribute('aria-label', 'Next week');
+	prev.disabled = pickerWeek === 0;
+	next.disabled = pickerWeek === PICKER_WEEKS;
+	prev.onclick = () => { pickerWeek--; renderPickerWeek(); };
+	next.onclick = () => { pickerWeek++; renderPickerWeek(); };
+
+	head.append(
+		prev,
+		createEl('div', 'cal-month', `${shortDate(start)} - ${shortDate(end)}`),
+		next
+	);
+	cal.appendChild(head);
+
+	// Past the booking window: a note instead of a week of days
+	if (pickerWeek >= PICKER_WEEKS) {
+		const note = createEl('div', 'booking-unavailable');
+		note.append(
+			createEl('strong', '', 'Booking not available yet'),
+			createEl('p', '', `Classes open for booking up to ${BOOKING_WINDOW_DAYS} days ahead. Check back soon!`)
+		);
+		cal.appendChild(note);
+		return;
+	}
+
+	// One tile per day: blue if there is a class, grey if not
+	const week = createEl('div', 'cal-week');
+	for (let i = 0; i < 7; i++) {
+		const date = addDays(start, i);
+		const sessions = pickerSessions.get(dateKey(date));
+		const btn = createEl('button', 'cal-day');
+		btn.type = 'button';
+		btn.append(
+			createEl('span', 'cal-day-name', formatDayName(date)),
+			createEl('span', 'cal-day-num', String(date.getDate()))
+		);
+
+		if (sessions) {
+			btn.classList.add('cal-day--open');
+			btn.setAttribute('aria-label', formatLongDate(date));
+			btn.onclick = () => pickCalendarDay(sessions);
+		} else {
+			btn.disabled = true;
+		}
+		week.appendChild(btn);
+	}
+	cal.appendChild(week);
+
+	if (pickerSessions.size === 0) {
+		cal.appendChild(createEl('p', 'booking-picker-empty', 'No classes are open for booking right now. Send us a message and we will find you a spot.'));
+	} else {
+		cal.appendChild(createEl('p', 'cal-hint', 'Pick one of the blue days.'));
+	}
+}
+
+// Day tapped: go straight to the form. If a program ever has two classes
+// on the same day, show the times so they can choose.
+function pickCalendarDay(sessions) {
+	if (sessions.length === 1) {
+		openBookingModal(sessions[0].entry, sessions[0].start, true);
+		return;
+	}
+
+	const box = bookingModal.querySelector('.booking-times');
+	box.innerHTML = '';
+	sessions.forEach(({ entry, start }) => {
+		const btn = createEl('button', '', entry.time);
+		btn.type = 'button';
+		btn.onclick = () => openBookingModal(entry, start, true);
+		box.appendChild(btn);
+	});
+	box.hidden = false;
+}
+
+// Shows one step of the popup: 'pick' (programs), 'calendar', or 'form'
+function setBookingStep(step) {
+	bookingModal.querySelector('.booking-picker').hidden = step !== 'pick';
+	bookingModal.querySelector('.booking-calendar-step').hidden = step !== 'calendar';
+	bookingModal.querySelector('.booking-form-step').hidden = step !== 'form';
+
+	const titles = { pick: 'Book a free class', calendar: 'Pick a day', form: 'Book a class' };
+	bookingModal.querySelector('#bookingTitle').textContent = titles[step];
 	bookingModal.querySelector('.booking-modal').scrollTop = 0;
 }
 
@@ -271,29 +365,31 @@ function buildBookingModal() {
 			<h2 id="bookingTitle" class="booking-title">Book a class</h2>
 			<button type="button" class="booking-close" aria-label="Close">&times;</button>
 
-			<!-- STEP 1: choose a class (home page) -->
+			<!-- STEP 1: choose a program (home page) -->
 			<div class="booking-picker" hidden>
-				<div class="booking-picker-field">
-					<label for="pickProgram">Which program?</label>
-					<select id="pickProgram">
-						<option value="" disabled selected>Select a program</option>
-						${PROGRAM_OPTIONS}
-					</select>
+				<div class="booking-program-buttons">
+					${PICKER_PROGRAMS.map(id => `<button type="button" data-program="${id}">${PROGRAMS[id].title}</button>`).join('')}
 				</div>
-
-				<div class="booking-picker-days" hidden>
-					<h4>Pick a day</h4>
-					<div class="booking-picker-list"></div>
-				</div>
-
-				<a class="booking-picker-help" href="#footer">Have a question first? Send us a message</a>
 			</div>
 
-			<!-- STEP 2: the booking form -->
+			<!-- STEP 2: pick a day (home page) -->
+			<div class="booking-calendar-step" hidden>
+				<div class="booking-back">
+					<button type="button" id="backToPrograms">&larr; Back</button>
+				</div>
+
+				<h3 class="booking-calendar-program"></h3>
+				<p class="booking-calendar-time"></p>
+				<div class="booking-calendar"></div>
+				<div class="booking-times" hidden></div>
+
+			</div>
+
+			<!-- STEP 3: the booking form -->
 			<div class="booking-form-step">
 
-				<div class="booking-change" hidden>
-					<button type="button">&larr; Choose a different class</button>
+				<div class="booking-back" hidden>
+					<button type="button" id="backToCalendar">&larr; Back</button>
 				</div>
 
 				<div class="booking-summary">
@@ -353,10 +449,6 @@ function buildBookingModal() {
 
 						<div class="booking-card">
 							${cardHead(2, 'Parent / Legal Guardian', 'Parent or guardian who will sign the waiver')}
-							<div class="booking-alert">
-								<i class="fa-regular fa-triangle-exclamation"></i>
-								<span>Anyone under ${ADULT_AGE} needs a parent or legal guardian to sign their waiver, so we need the parent or guardian's contact info below.</span>
-							</div>
 							<div class="bk-row">
 								${field('parentFirst', 'parent_first_name', 'First name', 'text', 'autocomplete="given-name"')}
 								${field('parentLast', 'parent_last_name', 'Last name', 'text', 'autocomplete="family-name"')}
@@ -368,6 +460,7 @@ function buildBookingModal() {
 						<button type="submit" class="booking-submit">Book Class</button>
 					</fieldset>
 				</form>
+
 
 			</div>
 		</div>`;
@@ -381,10 +474,12 @@ function buildBookingModal() {
 		if (e.key === 'Escape' && !overlay.hidden) closeBookingModal();
 	});
 
-	// Class picker: program dropdown, "question" link, "choose a different class"
-	overlay.querySelector('#pickProgram').addEventListener('change', e => renderPickerDays(e.target.value));
-	overlay.querySelector('.booking-picker-help').addEventListener('click', closeBookingModal);
-	overlay.querySelector('.booking-change button').addEventListener('click', () => setBookingStep('pick'));
+	// Class picker: program buttons and the Back buttons
+	overlay.querySelectorAll('.booking-program-buttons button').forEach(btn => {
+		btn.onclick = () => showPickerCalendar(btn.dataset.program);
+	});
+	overlay.querySelector('#backToPrograms').addEventListener('click', () => setBookingStep('pick'));
+	overlay.querySelector('#backToCalendar').addEventListener('click', () => setBookingStep('calendar'));
 
 	// Myself / My child toggle
 	overlay.querySelectorAll('.booking-toggle button').forEach(btn => {
@@ -460,14 +555,14 @@ function setBookingMode(mode) {
 }
 
 // Opens the form for one class.
-// fromPicker is true on the home page, which adds the "choose a different class" link.
+// fromPicker is true on the home page, which shows the Back button.
 function openBookingModal(entry, startTime, fromPicker = false) {
 	if (!bookingModal) bookingModal = buildBookingModal();
 
 	const program = PROGRAMS[entry.program];
 	const dateText = formatLongDate(startTime);
 
-	// "No-Gi (Ages 6-13)" -> "No-Gi" + "Ages 6-13"
+	// "Jiu-Jitsu (Ages 6-13)" -> "Jiu-Jitsu" + "Ages 6-13"
 	const parts = program.title.match(/^(.*?)\s*\((.*)\)$/);
 	const programName = parts ? parts[1] : program.title;
 	const programAges = parts ? parts[2] : '';
@@ -496,7 +591,7 @@ function openBookingModal(entry, startTime, fromPicker = false) {
 	bookingModal.querySelector('.booking-who').hidden = !allowSelf;
 	setBookingMode(allowSelf ? null : 'child');
 
-	bookingModal.querySelector('.booking-change').hidden = !fromPicker;
+	bookingModal.querySelector('.booking-form-step .booking-back').hidden = !fromPicker;
 	setBookingStep('form');
 
 	bookingModal.hidden = false;
